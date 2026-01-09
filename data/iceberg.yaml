@@ -1,0 +1,37 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: iceberg
+  namespace: data
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: iceberg }
+  template:
+    metadata:
+      labels: { app: iceberg }
+    spec:
+      containers:
+      - name: iceberg
+        image: apache/iceberg-rest:latest
+        env:
+        - name: CATALOG_WAREHOUSE
+          value: s3://iceberg/
+        - name: AWS_ENDPOINT
+          value: http://minio:9000
+        - name: AWS_ACCESS_KEY_ID
+          value: minio
+        - name: AWS_SECRET_ACCESS_KEY
+          value: minio123
+        ports:
+        - containerPort: 8181
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: iceberg
+  namespace: data
+spec:
+  selector: { app: iceberg }
+  ports:
+  - port: 8181

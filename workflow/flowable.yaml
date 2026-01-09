@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: flowable
+  namespace: workflow
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: flowable }
+  template:
+    metadata:
+      labels: { app: flowable }
+    spec:
+      containers:
+      - name: flowable
+        image: flowable/all-in-one:latest
+        env:
+        - name: SPRING_DATASOURCE_URL
+          value: jdbc:postgresql://postgres:5432/flowable
+        - name: SPRING_DATASOURCE_USERNAME
+          value: flowable
+        - name: SPRING_DATASOURCE_PASSWORD
+          value: flowable
+        - name: MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE
+          value: prometheus,health,info
+        - name: MANAGEMENT_METRICS_EXPORT_PROMETHEUS_ENABLED
+          value: "true"
+        ports:
+        - containerPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: flowable
+  namespace: workflow
+spec:
+  selector: { app: flowable }
+  ports:
+  - port: 8080
